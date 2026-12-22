@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: task5
+data:
+  APP_ENV: development
+  APP_COLOR: green
+  APP_MESSAGE: "Hello from ConfigMap v2"
