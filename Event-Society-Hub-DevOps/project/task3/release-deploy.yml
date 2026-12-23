@@ -1,0 +1,48 @@
+name: Release - Build, Push and Deploy
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build-push-deploy:
+    # This runner must be installed on the Fedora machine that can access
+    # the local Assignment 4 Minikube cluster.
+    runs-on: [self-hosted, linux, x64]
+
+    env:
+      IMAGE_NAME: ahsan3362/event-society-hub
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push release image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./project/task1
+          file: ./project/task1/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.event.release.tag_name }}
+            ${{ env.IMAGE_NAME }}:latest
+
+      - name: Deploy release image to Assignment 4 cluster
+        shell: bash
+        run: |
+          kubectl config use-context assignment4
+          kubectl -n event-society set image deployment/event-society-hub \
+            event-society-hub=${IMAGE_NAME}:${GITHUB_REF_NAME}
+          kubectl -n event-society rollout status deployment/event-society-hub --timeout=180s

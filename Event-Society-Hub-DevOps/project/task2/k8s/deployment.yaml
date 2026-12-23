@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-society-hub
+  namespace: event-society
+  labels:
+    app: event-society-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: event-society-hub
+  template:
+    metadata:
+      labels:
+        app: event-society-hub
+    spec:
+      containers:
+        - name: event-society-hub
+          image: ahsan3362/event-society-hub:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
